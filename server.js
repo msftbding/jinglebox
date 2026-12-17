@@ -5,7 +5,7 @@ import { createReadStream, existsSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pickProvider, synthesize, CAST } from './lib/voices.js';
+import { pickProvider, synthesize, credentials, CAST } from './lib/voices.js';
 import { Stats, SHARES, ownerCheck, visitorIp } from './lib/stats.js';
 import { Budget } from './lib/budget.js';
 import { validate, save, load, BadCard } from './lib/cards.js';
@@ -98,5 +98,7 @@ const server = http.createServer(async (req, res) => {
 });
 const pathnameIsVoice = (req) => req.url.startsWith('/api/voice');
 if (!PROD) vite = await (await import('vite')).createServer({ root: ROOT, appType: 'custom', server: { middlewareMode: true, hmr: { server }, fs: { deny: ['.env', '.env.*', '**/data/**', '**/.git/**'] } } });
+// Sign in to the voice service ahead of time, so the first visitor does not wait for it
+if (provider === 'azure') credentials(env).catch((e) => console.error('Voice sign-in:', e.message));
 // In development only this computer can connect; in production everyone can
 server.listen(PORT, PROD ? undefined : 'localhost', () => console.log(`Jinglebox on http://localhost:${PORT} (voices: ${speaking()}${provider === 'azure' ? `, HK$${budget.state.spent.toFixed(2)} of HK$${budget.limit} spent` : ''})`));

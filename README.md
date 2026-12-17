@@ -48,7 +48,7 @@ Counts live in `data/stats`, one file per day. Names, messages, card links and I
 
 ## Put it online
 
-It runs on Azure App Service (Linux, Node 24) as a single copy with permanent storage in `/home`. `npm run build`, then upload `dist`, `lib`, `src/languages.js`, `src/themes.js`, `server.js` and `package.json`. No packages are needed at run time.
+It runs at https://jinglebox.azurewebsites.net on Azure App Service (`rg-jinglebox`, West US 3, Linux, Node 24) as a single copy with permanent storage in `/home`. `npm run build`, then upload `dist`, `lib`, `src/languages.js`, `src/themes.js`, `server.js` and `package.json`. No packages are needed at run time.
 
 | Setting | Value |
 |---|---|

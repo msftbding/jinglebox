@@ -69,3 +69,7 @@ test('on Azure the site signs in as itself and reuses its pass', async () => {
   globalThis.fetch = async (u, o) => { n++; assert.equal(o.headers['X-IDENTITY-HEADER'], 'h'); return Response.json({ access_token: `t${n}`, expires_on: String(Date.now() / 1000 + 3600) }); };
   try { assert.equal(pickProvider(env), 'azure'); assert.equal(pickProvider({ SPEECH_REGION: 'r' }), 'browser'); assert.equal((await credentials(env)).Authorization, 'Bearer aad#/res#t1'); await credentials(env); assert.equal(n, 1); await credentials(env, Date.now() + 3_500_000); assert.equal(n, 2); assert.deepEqual(await credentials({ SPEECH_KEY: 'k' }), { 'Ocp-Apim-Subscription-Key': 'k' }); } finally { globalThis.fetch = real; }
 });
+test('two copies of the site running side by side share one spending total', async () => {
+  const d = await mkdtemp(path.join(tmpdir(), 'pair-')), m = ssml(CAST[0], 'en-US', 'x'.repeat(300));
+  try { const a = new Budget(d, { VOICE_BUDGET_HKD: '2' }), b = new Budget(d, { VOICE_BUDGET_HKD: '2' }); a.take(CAST[0], m); b.take(CAST[0], m); a.take(CAST[0], m); assert.equal(b.report().recordings, 3); let n = 3; while (n < 500 && (n % 2 ? a : b).take(CAST[0], m)) n++; assert.ok(a.report().full && b.report().full); assert.ok(a.report().spent <= 2); assert.equal(a.report().recordings, n); } finally { await rm(d, { recursive: true }); }
+});

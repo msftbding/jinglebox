@@ -2,6 +2,8 @@
 
 Christmas cards that pop open in 3D, play a carol and read your greeting aloud.
 
+**[Try it](https://jinglebox.azurewebsites.net)** or [open a card](https://jinglebox.azurewebsites.net/c/fDGVTsN8hGgu), with your sound on. Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Run it
 
     npm install

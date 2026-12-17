@@ -12,7 +12,7 @@ export const LANGUAGES = [
       far: ['Merry Christmas, {to}! There are too many miles between us this year, so I folded up a hug and put it in this box. Open it whenever you need one.', '{to}, we are setting a place for you at the table, even from here. Save me a dance, a story and the last mince pie. I miss you. Merry Christmas!'],
       work: ['Merry Christmas, {to}! Thank you for your hard work, your good ideas and your patience this year. Switch everything off, rest well, and enjoy the holidays.', 'Season’s greetings, {to}. It has been a pleasure working with you this year. Wishing you a peaceful break and a very happy New Year.'] } },
 
-  { id: 'zh', locale: 'zh-CN', name: '中文', friend: '朋友', voice: 'xiaoke',
+  { id: 'zh', locale: 'zh-CN', name: '中文', friend: '朋友', voice: 'xiaoke', nativeOnly: true,
     ui: { gone: '这份礼物不在这里', help: '链接可能少了几个字符。请让寄卡的人再发一次。', hello: '{to}，有一份礼物送给你', open: '打开礼物', again: '再打开一次', make: '我也做一张贺卡', from: '{from} 敬上', credit: '语音由 Foundry Speech 提供支持', on: '打开声音', off: '关闭声音', title: '{to}，你有一份圣诞礼物', desc: '{from}给你寄来一张贺卡。打开声音，点一下拆开它吧。', someone: '有人', share: '{to}，我给你做了一张圣诞贺卡，记得打开声音哦！', subject: '送给{to}的圣诞贺卡' },
     lines: {
       warm: ['{to}，圣诞快乐！这一年里有很多美好的事，认识你、有你在，就是其中最暖的一件。愿你的圣诞有热腾腾的饭菜，有柔软的毯子，还有爱你的人陪在身边。', '亲爱的{to}，希望你此刻正待在一个温暖的地方。谢谢你，总能让寒冷的十二月变得明亮起来。祝你圣诞快乐，平安喜乐！'],
@@ -106,6 +106,12 @@ export const TONES = [{ id: 'warm', name: 'Warm' }, { id: 'funny', name: 'Funny'
 // The card behind "Open a sample"
 const SAMPLE = { to: 'Everyone', from: 'the Foundry TTS team', message: 'Merry Christmas, everyone! We hope your holidays are full of good company, second helpings and happy voices. Thank you for a wonderful year, and here’s to a bright New Year!' };
 export const sample = (lang) => (lang === 'en' ? SAMPLE : { to: 'Olivia', from: 'Foundry TTS', message: language(lang).lines.rhyme[0].replaceAll('{to}', 'Olivia') });
+// The voices to offer for a language, its starting voice first. `nativeOnly` leaves out the voices that speak
+// every language, unless they are all there is (when cards are read by the receiver's browser).
+export function voicesFor(lang, voices) {
+  const { voice, nativeOnly } = language(lang), own = voices.filter((v) => v.lang === lang), can = nativeOnly && own.length ? own : voices.filter((v) => !v.lang || v.lang === lang);
+  return can.sort((a, b) => (b.id === voice) - (a.id === voice));
+}
 // A language can name its own starting voice; otherwise the scene decides
 export const startVoice = (lang, scene) => language(lang).voice || scene.voice;
 export const language = (id) => LANGUAGES.find((l) => l.id === id) || LANGUAGES[0];

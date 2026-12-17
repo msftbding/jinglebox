@@ -4,7 +4,7 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fill, renameIn, words } from '../src/greetings.js';
-import { LANGUAGES, TONES, spoken, say, startVoice, sample } from '../src/languages.js';
+import { LANGUAGES, TONES, spoken, say, startVoice, voicesFor, sample } from '../src/languages.js';
 import { SCENES, TUNES, LIMITS } from '../src/themes.js';
 import { validate, save, load, BadCard } from '../lib/cards.js';
 import { CAST, synthesize, ssml, speaks, credentials, pickProvider } from '../lib/voices.js';
@@ -75,3 +75,4 @@ test('two copies of the site running side by side share one spending total', asy
 });
 test('the sample card is a greeting from the Foundry TTS team', () => { assert.match(spoken({ lang: 'en', ...sample('en') }), /From the Foundry TTS team\.$/); for (const l of LANGUAGES) { const c = { ...good, lang: l.id, ...sample(l.id) }; assert.equal(validate(c).message, c.message); assert.match(c.from, /Foundry TTS/); assert.doesNotMatch(c.message, /[{}]/); } });
 test('Chinese offers the four HD Flash voices and starts with Xiaoke', () => { assert.deepEqual(CAST.filter((v) => v.lang === 'zh').map((v) => v.azure), ['Xiaoke', 'Xiaoqi', 'Yunyi', 'Yunxiao'].map((n) => `zh-CN-${n}:DragonHDFlashLatestNeural`)); for (const s of SCENES) assert.equal(startVoice('zh', s), 'xiaoke'); assert.doesNotMatch(ssml(CAST.find((v) => v.id === 'xiaoke'), 'zh-CN', '你好'), /<lang/); });
+test('Chinese lists only its four voices, and other languages keep the shared ones', () => { const ids = (l, v = CAST) => voicesFor(l, v).map((x) => x.id); assert.deepEqual(ids('zh'), ['xiaoke', 'xiaoqi', 'yunyi', 'yunxiao']); assert.deepEqual(ids('en'), ['paige', 'emma', 'andrew', 'olivia', 'ethan']); assert.deepEqual(ids('ar'), ['emma', 'andrew', 'paige']); assert.deepEqual(ids('zh', CAST.filter((v) => !v.lang)), ['emma', 'andrew', 'paige']); });

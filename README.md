@@ -17,8 +17,8 @@ Voices are powered by Foundry Speech (Azure Speech). Copy `.env.example` to `.en
 
 | Voices | Model | Languages |
 |---|---|---|
-| Emma, Andrew | Azure HD (`DragonHDLatestNeural`) | All ten |
-| Paige | Azure HD (`DragonHDV3Neural`, preview) | All ten |
+| Emma, Andrew | Azure HD (`DragonHDLatestNeural`) | All except Chinese |
+| Paige | Azure HD (`DragonHDV3Neural`, preview) | All except Chinese |
 | Olivia, Ethan | `MAI-Voice-2` | English |
 | Xiaoke, Xiaoqi, Yunyi, Yunxiao | Azure HD Flash (`DragonHDFlashLatestNeural`) | Chinese |
 | Diya | Azure HD (`DragonHDLatestNeural`) | Hindi |

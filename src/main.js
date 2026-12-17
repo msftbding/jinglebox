@@ -1,6 +1,6 @@
 import { createElement as lucide, Volume2, VolumeX, Play, Square, Copy, Check, Share2, MessageCircle, Mail, QrCode, Shuffle, ArrowLeft, Gift, RotateCcw, Music, LoaderCircle } from 'lucide';
 import { SCENES, TUNES, LIMITS, sceneById } from './themes.js';
-import { LANGUAGES, TONES, language, say, spoken, startVoice, sample } from './languages.js';
+import { LANGUAGES, TONES, language, say, spoken, startVoice, voicesFor, sample } from './languages.js';
 import { line, fill, renameIn, words } from './greetings.js';
 import { ready } from './fonts.js';
 import { Sound } from './audio.js';
@@ -122,8 +122,8 @@ function studio(focus) {
   $$('[name=tone]').forEach((r) => (r.onchange = () => { const was = { tone: st.tone, line: st.line }; st.tone = r.value; st.line = 0; use(was); })); $('#another').onclick = () => { const was = { tone: st.tone, line: st.line }; st.line++; use(was); };
   // Show the voices that speak this language. If the chosen one doesn't, move to its closest match.
   const cast = () => {
-    const own = language(st.lang).voice, can = voices.filter((v) => !v.lang || v.lang === st.lang).sort((a, b) => (b.id === own) - (a.id === own)), was = voices.find((v) => v.id === st.voice);
-    if (was && !can.includes(was)) st.voice = (can.find((v) => v.lang && v.gender === was.gender) || can.find((v) => v.gender === was.gender)).id;
+    const own = language(st.lang).voice, can = voicesFor(st.lang, voices), was = voices.find((v) => v.id === st.voice);
+    if (was && !can.includes(was)) st.voice = (can.find((v) => v.id === own && v.gender === was.gender) || can.find((v) => v.lang && v.gender === was.gender) || can.find((v) => v.gender === was.gender)).id;
     $('.cast').innerHTML = can.map((v) => `<label class="voice"><input type="radio" name="voice" value="${v.id}" ${v.id === st.voice ? 'checked' : ''}><span><b>${v.name}</b>${v.note}</span></label>`).join('');
     $$('[name=voice]').forEach((r) => (r.onchange = () => { st.voice = r.value; st.picked.voice = true; track('pick', { voice: r.value }); if (hearing) stopHear(); }));
   }; cast();

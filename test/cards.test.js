@@ -4,7 +4,7 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fill, renameIn, words } from '../src/greetings.js';
-import { LANGUAGES, TONES, spoken, say, startVoice } from '../src/languages.js';
+import { LANGUAGES, TONES, spoken, say, startVoice, sample } from '../src/languages.js';
 import { SCENES, TUNES, LIMITS } from '../src/themes.js';
 import { validate, save, load, BadCard } from '../lib/cards.js';
 import { CAST, synthesize, ssml, speaks, credentials, pickProvider } from '../lib/voices.js';
@@ -73,3 +73,4 @@ test('two copies of the site running side by side share one spending total', asy
   const d = await mkdtemp(path.join(tmpdir(), 'pair-')), m = ssml(CAST[0], 'en-US', 'x'.repeat(300));
   try { const a = new Budget(d, { VOICE_BUDGET_HKD: '2' }), b = new Budget(d, { VOICE_BUDGET_HKD: '2' }); a.take(CAST[0], m); b.take(CAST[0], m); a.take(CAST[0], m); assert.equal(b.report().recordings, 3); let n = 3; while (n < 500 && (n % 2 ? a : b).take(CAST[0], m)) n++; assert.ok(a.report().full && b.report().full); assert.ok(a.report().spent <= 2); assert.equal(a.report().recordings, n); } finally { await rm(d, { recursive: true }); }
 });
+test('the sample card is a greeting from the Foundry TTS team', () => { assert.match(spoken({ lang: 'en', ...sample('en') }), /From the Foundry TTS team\.$/); for (const l of LANGUAGES) { const c = { ...good, lang: l.id, ...sample(l.id) }; assert.equal(validate(c).message, c.message); assert.match(c.from, /Foundry TTS/); assert.doesNotMatch(c.message, /[{}]/); } });

@@ -1,6 +1,6 @@
 import { createElement as lucide, Volume2, VolumeX, Play, Square, Copy, Check, Share2, MessageCircle, Mail, QrCode, Shuffle, ArrowLeft, Gift, RotateCcw, Music, LoaderCircle } from 'lucide';
 import { SCENES, TUNES, LIMITS, sceneById } from './themes.js';
-import { LANGUAGES, TONES, language, say, spoken, startVoice } from './languages.js';
+import { LANGUAGES, TONES, language, say, spoken, startVoice, sample } from './languages.js';
 import { line, fill, renameIn, words } from './greetings.js';
 import { ready } from './fonts.js';
 import { Sound } from './audio.js';
@@ -73,7 +73,7 @@ function home() {
   mount('home', `<header>${brand}${credit()}</header>
   <div class="hero"><h1 tabindex="-1" data-focus>Give them a Christmas they can open</h1><p>Pick a 3D scene, add their name and have your greeting read aloud in any of ten languages. <span>They tap the present, and it all springs to life.</span></p>
   <div class="row"><button class="btn main" id="make" type="button">Make a card</button><button class="btn" id="sample" type="button">${icon(Gift)}Open a sample</button></div></div>${shelf()}`);
-  wireShelf(); $('#make').onclick = () => go('studio', studio); $('#sample').onclick = () => go('preview', () => preview({ ...payload(), to: 'Olivia', from: 'Jinglebox', message: fill(line(st.lang, 'rhyme', 0), 'Olivia') }, home, 'Back'));
+  wireShelf(); $('#make').onclick = () => go('studio', studio); $('#sample').onclick = () => go('preview', () => preview({ ...payload(), ...sample(st.lang) }, home, 'Back'));
 }
 
 /* ---------- studio ---------- */

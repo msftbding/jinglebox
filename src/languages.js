@@ -103,6 +103,9 @@ export const LANGUAGES = [
       work: ['Selamat Natal, {to}! Terima kasih atas kerja keras, ide-ide bagus, dan kesabaranmu sepanjang tahun ini. Matikan semuanya, istirahatlah, dan nikmati liburanmu.', 'Salam hangat untuk {to}. Senang sekali bisa bekerja bersama tahun ini. Semoga liburanmu tenang dan tahun barumu penuh kebahagiaan.'] } },
 ];
 export const TONES = [{ id: 'warm', name: 'Warm' }, { id: 'funny', name: 'Funny' }, { id: 'rhyme', name: 'Rhyme' }, { id: 'kids', name: 'For kids' }, { id: 'far', name: 'Far away' }, { id: 'work', name: 'Work' }];
+// The card behind "Open a sample"
+const SAMPLE = { to: 'Everyone', from: 'the Foundry TTS team', message: 'Merry Christmas, everyone! We hope your holidays are full of good company, second helpings and happy voices. Thank you for a wonderful year, and here’s to a bright New Year!' };
+export const sample = (lang) => (lang === 'en' ? SAMPLE : { to: 'Olivia', from: 'Foundry TTS', message: language(lang).lines.rhyme[0].replaceAll('{to}', 'Olivia') });
 // A language can name its own starting voice; otherwise the scene decides
 export const startVoice = (lang, scene) => language(lang).voice || scene.voice;
 export const language = (id) => LANGUAGES.find((l) => l.id === id) || LANGUAGES[0];

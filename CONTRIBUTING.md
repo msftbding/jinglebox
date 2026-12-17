@@ -33,4 +33,6 @@ You don't need an Azure account. Without a speech key, cards are read aloud by y
 - Commit keys, passwords or your `.env` file.
 - Add music, pictures or fonts unless their licence allows it. The carols here are all in the public domain.
 
+By contributing, you agree that your work is shared under the project's [MIT licence](LICENSE).
+
 Merging a change doesn't update the live site. The maintainer publishes it separately.

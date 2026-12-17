@@ -76,3 +76,7 @@ The Dockerfile is for hosting anywhere else. It listens on port 8080 and needs a
 | `public/scenes/` | Scene thumbnails and link-preview pictures |
 
 All carols are in the public domain. Scene pictures come from `/?shot=<scene id>` in development.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The fonts in `public/fonts` are under the SIL Open Font License; their licence texts sit beside them.

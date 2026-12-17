@@ -45,7 +45,7 @@ test('bots are ignored and the stats page is private online', () => {
 });
 test('spending is counted the way Azure bills it', () => {
   assert.equal(billable('<speak><voice name="x">Hi!</voice></speak>'), 3); assert.equal(billable('<voice name="x"><lang a="b">你好a</lang></voice>'), '<lang a="b"></lang>'.length + 5);
-  const b = new Budget('/nowhere', {}); assert.equal(b.limit, 100); assert.ok(Math.abs(b.cost(CAST[0], 'a'.repeat(1e6)) - 172.5152) < 1e-6); assert.ok(b.cost(CAST.at(-1), 'aaa') > b.cost(CAST[0], 'aaa'));
+  const b = new Budget('/nowhere', {}); assert.equal(b.limit, 784); assert.ok(Math.abs(b.cost(CAST[0], 'a'.repeat(1e6)) - 172.5152) < 1e-6); assert.ok(b.cost(CAST.at(-1), 'aaa') > b.cost(CAST[0], 'aaa'));
   const worst = ssml(CAST.find((v) => v.id === 'mei'), 'zh-CN', '好'.repeat(LIMITS.message + LIMITS.name + 12)); assert.ok(billable(worst) <= 1200, String(billable(worst)));
 });
 test('the spending limit is never passed, survives restarts, and refunds refused requests', async () => {

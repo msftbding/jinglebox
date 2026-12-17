@@ -30,7 +30,7 @@ MAI-Voice-2 is in public preview and does not speak Arabic, Bengali or Indonesia
 
 ## Spending limit
 
-Recordings stop when they have cost **HK$100 in total** (`VOICE_BUDGET_HKD`). The limit covers all time and does not reset. After that, new cards are read by the receiver's browser, and cards that already have a recording keep it. `/stats` shows what has been spent.
+Recordings stop when they have cost **HK$784 in total**, about US$100 (`VOICE_BUDGET_HKD`). The limit covers all time and does not reset. After that, new cards are read by the receiver's browser, and cards that already have a recording keep it. `/stats` shows what has been spent.
 
 - The cost is an estimate: the characters Azure bills, times its list price. HD voices use the published price. Azure publishes none for MAI-Voice-2, so it is counted at a cautious HK$376 per million characters. Put the real price in `VOICE_PRICE_MAI_HKD` once it shows on your bill.
 - The running total is in `data/spending.json`. Deleting that file starts again from zero.
@@ -57,7 +57,7 @@ It runs on Azure App Service (Linux, Node 24) as a single copy with permanent st
 | `TRUST_PROXY` | `1`, so visitor counts and limits work behind Azure |
 | `PUBLIC_URL` | The site's address, for link previews |
 | `SPEECH_REGION`, `SPEECH_RESOURCE_ID` | The speech resource. No key is stored: the site's own identity has the role "Cognitive Services Speech User" on it |
-| `VOICE_BUDGET_HKD` | `100` |
+| `VOICE_BUDGET_HKD` | `784` |
 | `STATS_PASSWORD` | Your password for `/stats` |
 
 The Dockerfile is for hosting anywhere else. It listens on port 8080 and needs a permanent volume at `/data`, plus `SPEECH_KEY` instead of `SPEECH_RESOURCE_ID`.

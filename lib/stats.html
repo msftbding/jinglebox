@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Jinglebox stats</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family:Shrikhand; src:url(/fonts/shrikhand.woff2) format('woff2'); font-display:swap; }
+@font-face { font-family:Gabarito; src:url(/fonts/gabarito.woff2) format('woff2'); font-weight:400 900; font-display:swap; }
+:root { color-scheme:light; --page:#fff4ee; --ink:#4a0715; --soft:#7d4450; --bar:#b81f33; --tint:#f5e0da; --line:#ecd2cb; }
+* { box-sizing:border-box; } [hidden] { display:none !important; }
+body { margin:0; background:var(--page); color:var(--ink); font:500 1.0625rem/1.45 Gabarito,'PingFang SC',sans-serif; }
+main { max-width:1120px; margin:auto; padding:28px 24px 72px; }
+h1 { font:400 2.1rem/1.1 Shrikhand,serif; margin:0; } h2 { font-size:1.3rem; line-height:1.2; margin:0 0 4px; font-weight:750; }
+header { display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; }
+button, label.quiet { font:inherit; color:inherit; cursor:pointer; } :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+.range { display:flex; gap:6px; } .range button { min-height:44px; padding:0 16px; border:0; border-radius:999px; background:var(--tint); font-weight:650; } .range [aria-pressed=true] { background:var(--ink); color:var(--page); }
+.sums { display:grid; grid-template-columns:repeat(4,1fr); margin:28px 0 0; border-bottom:2px solid var(--line); }
+.sums button { text-align:left; padding:12px 16px 14px; border:0; background:none; border-radius:14px 14px 0 0; } .sums button:hover { background:color-mix(in srgb,var(--tint) 50%,transparent); } .sums [aria-pressed=true], .sums [aria-pressed=true]:hover { background:var(--tint); }
+.sums b { display:block; font-size:2.3rem; line-height:1.1; font-weight:750; }
+.note { color:var(--soft); margin:0; max-width:75ch; }
+.plot { position:relative; margin-top:18px; } svg { display:block; width:100%; height:230px; overflow:visible; } svg text { fill:var(--soft); font:500 14px Gabarito,sans-serif; }
+.hit { fill:transparent; } .col:hover .mark, .col:focus .mark { fill:var(--ink); } .col { outline:none; } .mark { fill:var(--bar); }
+.tip { position:absolute; pointer-events:none; translate:-50% -100%; padding:7px 12px; border-radius:10px; background:var(--ink); color:var(--page); white-space:nowrap; font-size:1rem; }
+section { margin-top:48px; } .wide { overflow-x:auto; } table { width:100%; border-collapse:collapse; margin-top:14px; font-variant-numeric:tabular-nums; } th { font-weight:650; color:var(--soft); text-align:right; vertical-align:bottom; } th, td { padding:9px 12px; border-bottom:1px solid var(--line); text-align:right; } th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align:left; } td:first-child { font-weight:700; } tr.none td { color:var(--soft); font-weight:500; }
+th:nth-child(3) { text-align:left; } td:nth-child(3) { width:34%; min-width:170px; } .in { display:flex; align-items:center; gap:10px; } .in i { display:block; height:16px; min-width:2px; background:var(--bar); border-radius:0 4px 4px 0; } .in i.zero { display:none; }
+summary { display:inline-block; min-height:44px; padding:10px 0; font-weight:650; text-decoration:underline; text-underline-offset:4px; cursor:pointer; } #daily td:nth-child(n) { width:auto; min-width:0; display:table-cell; } #daily th:nth-child(n) { display:table-cell; } #daily td:nth-child(n+2), #daily th:nth-child(n+2) { text-align:right; }
+.total { margin:6px 0 10px; } .total b { font-size:1.7rem; font-weight:750; } .meter { height:14px; border-radius:7px; background:var(--tint); overflow:hidden; margin-bottom:10px; } .meter i { display:block; height:100%; background:var(--bar); }
+.lists { display:grid; grid-template-columns:repeat(3,1fr); gap:40px 36px; } .lists h2 { margin-bottom:10px; } .lists div.r { display:grid; grid-template-columns:1fr auto; gap:2px 10px; margin-bottom:11px; } .r i { grid-column:1/-1; height:8px; background:var(--bar); border-radius:0 4px 4px 0; min-width:2px; }
+.quiet { display:inline-flex; gap:10px; align-items:center; min-height:44px; } .quiet input { width:20px; height:20px; accent-color:var(--bar); }
+@media (max-width:760px) { main { padding:20px 16px 56px; } .sums { grid-template-columns:1fr 1fr; } .sums button { border-radius:14px; } .lists { grid-template-columns:1fr; gap:32px; } th, td { padding:9px 4px; } table { font-size:1rem; } th { font-size:.9rem; } th:nth-child(2), td:nth-child(2) { display:none; } td:nth-child(3) { width:auto; min-width:88px; } }
+</style>
+</head>
+<body><main>
+<header><h1>Jinglebox stats</h1><div class="range" role="group" aria-label="Period"><button type="button" data-d="7">7 days</button><button type="button" data-d="30">30 days</button><button type="button" data-d="90">90 days</button></div></header>
+<div class="sums" role="group" aria-label="Choose what the daily chart shows"></div>
+<div class="plot"><svg role="img"></svg><div class="tip" hidden></div></div>
+<p class="note" id="about" style="margin-top:10px"></p>
+<details><summary>Show these days as a table</summary><div class="wide"><table id="daily"></table></div></details>
+<section id="money" hidden><h2>Voice spending</h2><p class="total"><b></b> <span></span></p><div class="meter" role="img"><i></i></div><p class="note"></p></section>
+<section><h2>Voices</h2><p class="note">“Picked” counts people choosing a voice by hand. “Listened” counts Hear the greeting and Preview.</p><div class="wide"><table id="voices"></table></div></section>
+<section class="lists" id="lists"></section>
+<section><h2>Your own visits</h2><label class="quiet"><input type="checkbox" id="quiet">Don’t count this browser</label><p class="note">Turn this on before you test, on each device you use.</p></section>
+</main>
+<script type="module">
+const $ = (s) => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const NS = 'http://www.w3.org/2000/svg', sv = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; }, num = (n) => n.toLocaleString('en');
+const KEYS = { visitors: ['Visitors', 'visitor'], made: ['Cards made', 'card made'], opened: ['Cards opened', 'card opened'], listened: ['Listens', 'listen'] };
+const ABOUT = { visitors: 'Different devices per day. Someone who returns on another day counts again.', made: 'Cards that were wrapped and given a link.', opened: 'Times a present was unwrapped, including by the person who made it.', listened: 'Times a greeting was played in the card maker.' };
+let data, days = 30, key = 'visitors'; const nice = (d) => new Date(`${d}T12:00`).toLocaleDateString('en', { day: 'numeric', month: 'short' });
+function top(n) { if (n <= 4) return 4; const p = 10 ** Math.floor(Math.log10(n)); return [1, 2, 4, 6, 8, 10].map((x) => x * p).find((x) => x >= n); }
+function chart() {
+  const svg = $('svg'), W = svg.clientWidth, H = 230, L = 44, B = 26, T = 8, rows = data.days, max = top(Math.max(...rows.map((r) => r[key]))), step = (W - L) / rows.length, bw = Math.min(26, Math.max(1.5, step - 2)), y = (v) => T + (H - T - B) * (1 - v / max);
+  svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('aria-label', `${KEYS[key][0]} per day, ${num(data.totals[key])} in total`);
+  for (const v of [0, max / 2, max]) { svg.append(sv('line', { x1: L, x2: W, y1: y(v), y2: y(v), stroke: 'var(--line)' })); const t = sv('text', { x: L - 10, y: y(v) + 5, 'text-anchor': 'end' }); t.textContent = num(v); svg.append(t); }
+  const every = Math.ceil(rows.length / Math.max(2, Math.floor((W - L) / 90)));
+  rows.forEach((r, i) => {
+    const x = L + step * (i + .5), h = y(0) - y(r[key]), g = sv('g', { class: 'col' }), c = Math.min(4, bw / 2, h);
+    g.append(sv('rect', { class: 'hit', x: x - step / 2, y: T, width: step, height: H - T - B }));
+    if (h > 0) g.append(sv('path', { class: 'mark', d: `M${x - bw / 2} ${y(0)}v${-(h - c)}q0 ${-c} ${c} ${-c}h${bw - 2 * c}q${c} 0 ${c} ${c}v${h - c}z` }));
+    g.onpointerenter = () => { const t = $('.tip'); t.textContent = `${nice(r.day)}: ${num(r[key])} ${KEYS[key][1].replace(/^(\w+)/, (w) => (r[key] === 1 ? w : `${w}s`))}`; t.hidden = false; const half = t.offsetWidth / 2; t.style.left = `${Math.min(W - half, Math.max(half, x))}px`; t.style.top = `${y(r[key]) - 8}px`; };
+    g.onpointerleave = () => { $('.tip').hidden = true; }; svg.append(g);
+    if ((rows.length - 1 - i) % every === 0) { const t = sv('text', { x, y: H - 4, 'text-anchor': i === rows.length - 1 ? 'end' : 'middle' }); if (i === rows.length - 1) t.setAttribute('x', W); t.textContent = nice(r.day); svg.append(t); }
+  });
+  $('#about').textContent = `${ABOUT[key]} Days follow ${data.zone} time.`;
+}
+function draw() {
+  document.querySelectorAll('[data-d]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.d === days));
+  $('.sums').replaceChildren(...Object.entries(KEYS).map(([k, [name]]) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', k === key); b.append(el('b', '', num(data.totals[k])), name); b.onclick = () => { key = k; draw(); $(`.sums button:nth-child(${Object.keys(KEYS).indexOf(k) + 1})`).focus(); }; return b; }));
+  const m = data.money; $('#money').hidden = !m;
+  if (m) {
+    const hk = (n) => `HK$${n.toFixed(2)}`, part = m.limit ? Math.min(100, (m.spent / m.limit) * 100) : 100; $('#money b').textContent = hk(m.spent); $('#money .total span').textContent = `of ${hk(m.limit)} since ${nice(m.since)}, for ${num(m.recordings)} ${m.recordings === 1 ? 'recording' : 'recordings'}`;
+    $('.meter i').style.width = `${part}%`; $('.meter').setAttribute('aria-label', `${Math.round(part)}% of the limit used`);
+    $('#money .note').textContent = m.broken ? 'The spending record cannot be read, so new recordings are switched off. Check spending.json in the data folder.' : m.full ? 'The limit is reached. New cards are read aloud by each receiver’s own browser. Cards that already have a recording still play it. To allow more, raise VOICE_BUDGET_HKD and restart the site.' : 'An estimate from Azure’s list prices. When the limit is reached, new recordings stop and cards switch to the receiver’s browser voice. This total covers all time and does not reset.';
+  }
+  const dh = el('tr'); for (const h of ['Day', ...Object.values(KEYS).map((k) => k[0])]) { const th = el('th', '', h); th.scope = 'col'; dh.append(th); }
+  $('#daily').replaceChildren(dh, ...[...data.days].reverse().map((r) => { const tr = el('tr'); tr.append(el('td', '', nice(r.day)), ...Object.keys(KEYS).map((k) => el('td', '', num(r[k])))); return tr; }));
+  const t = $('#voices'), head = el('tr'), most = Math.max(1, ...data.voices.map((v) => v.made)); for (const h of ['Voice', 'Speaks', 'Cards made', 'Cards opened', 'Listened', 'Picked']) { const th = el('th', '', h); th.scope = 'col'; head.append(th); }
+  t.replaceChildren(head, ...data.voices.map((v) => { const r = el('tr', v.made + v.opened + v.listened + v.picked ? '' : 'none'), m = el('td'), w = el('div', 'in'), i = el('i', v.made ? '' : 'zero'); i.style.width = `${(v.made / most) * 78}%`; w.append(i, num(v.made)); m.append(w); r.append(el('td', '', v.name), el('td', '', v.lang), m, ...['opened', 'listened', 'picked'].map((k) => el('td', '', num(v[k])))); return r; }));
+  $('#lists').replaceChildren(...[['Card languages', 'languages'], ['Scenes', 'scenes'], ['Music', 'tunes'], ['How links were shared', 'shares'], ['Devices', 'devices'], ['Why people came', 'arrivals']].map(([h, k]) => { const d = el('div'), m = Math.max(1, ...data[k].map((x) => x.n)); d.append(el('h2', '', h)); if (!data[k].some((x) => x.n)) d.append(el('p', 'note', 'Nothing yet in this period.')); else for (const x of data[k]) { const r = el('div', 'r'), i = el('i'); i.style.width = `${(x.n / m) * 100}%`; r.append(el('span', '', x.name), el('span', '', num(x.n))); if (x.n) r.append(i); d.append(r); } return d; }));
+  chart();
+}
+async function get() { try { const r = await fetch(`/api/stats?days=${days}`); if (!r.ok) throw 0; data = await r.json(); draw(); } catch { $('#about').textContent = 'The numbers could not be loaded. Refresh the page to try again.'; } }
+document.querySelectorAll('[data-d]').forEach((b) => (b.onclick = () => { days = +b.dataset.d; get(); })); addEventListener('resize', () => data && chart());
+try { $('#quiet').checked = localStorage.getItem('jb-quiet') === '1'; } catch {} $('#quiet').onchange = (e) => localStorage.setItem('jb-quiet', e.target.checked ? '1' : '0');
+get();
+</script></body></html>

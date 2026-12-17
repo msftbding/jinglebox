@@ -7,9 +7,9 @@ import { fill, renameIn, words } from '../src/greetings.js';
 import { LANGUAGES, TONES, spoken, say, startVoice } from '../src/languages.js';
 import { SCENES, TUNES, LIMITS } from '../src/themes.js';
 import { validate, save, load, BadCard } from '../lib/cards.js';
-import { CAST, synthesize, ssml, speaks } from '../lib/voices.js';
+import { CAST, synthesize, ssml, speaks, credentials, pickProvider } from '../lib/voices.js';
 import { Budget, billable } from '../lib/budget.js';
-import { Stats, ownerCheck } from '../lib/stats.js';
+import { Stats, ownerCheck, visitorIp } from '../lib/stats.js';
 import { parse } from '../src/audio.js';
 
 const good = { scene: 'tree', voice: 'emma', tune: 'jingle', to: 'Mia', from: 'Tom', message: 'Hello Mia' };
@@ -63,3 +63,9 @@ test('the spending limit is never passed, survives restarts, and refunds refused
   } finally { globalThis.fetch = real; await rm(d, { recursive: true }); }
 });
 test('English starts with Paige in every scene, and every starting voice speaks its language', () => { for (const s of SCENES) { assert.equal(startVoice('en', s), 'paige'); for (const l of LANGUAGES) assert.ok(speaks(CAST.find((v) => v.id === startVoice(l.id, s)), l.id)); } });
+test('visitor addresses lose the port Azure adds, and only the last hop is trusted', () => { assert.equal(visitorIp('9.9.9.9, 1.2.3.4:5678'), '1.2.3.4'); assert.equal(visitorIp('[2001:db8::1]:443'), '2001:db8::1'); assert.equal(visitorIp('2001:db8::1'), '2001:db8::1'); assert.equal(visitorIp('1.2.3.4'), '1.2.3.4'); assert.equal(visitorIp(undefined), ''); });
+test('on Azure the site signs in as itself and reuses its pass', async () => {
+  const real = globalThis.fetch, env = { SPEECH_REGION: 'r', SPEECH_RESOURCE_ID: '/res', IDENTITY_ENDPOINT: 'http://id/', IDENTITY_HEADER: 'h' }; let n = 0;
+  globalThis.fetch = async (u, o) => { n++; assert.equal(o.headers['X-IDENTITY-HEADER'], 'h'); return Response.json({ access_token: `t${n}`, expires_on: String(Date.now() / 1000 + 3600) }); };
+  try { assert.equal(pickProvider(env), 'azure'); assert.equal(pickProvider({ SPEECH_REGION: 'r' }), 'browser'); assert.equal((await credentials(env)).Authorization, 'Bearer aad#/res#t1'); await credentials(env); assert.equal(n, 1); await credentials(env, Date.now() + 3_500_000); assert.equal(n, 2); assert.deepEqual(await credentials({ SPEECH_KEY: 'k' }), { 'Ocp-Apim-Subscription-Key': 'k' }); } finally { globalThis.fetch = real; }
+});

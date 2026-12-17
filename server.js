@@ -6,7 +6,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pickProvider, synthesize, CAST } from './lib/voices.js';
-import { Stats, SHARES, ownerCheck } from './lib/stats.js';
+import { Stats, SHARES, ownerCheck, visitorIp } from './lib/stats.js';
 import { Budget } from './lib/budget.js';
 import { validate, save, load, BadCard } from './lib/cards.js';
 import { language, say, spoken } from './src/languages.js';
@@ -25,7 +25,7 @@ const json = (res, code, body) => { res.writeHead(code, { 'Content-Type': 'appli
 
 // Voices cost money and CPU, so each visitor gets a sensible allowance.
 const hits = new Map(), WINDOW = 600_000, MAX = { voice: 40, event: 300, login: 10 };
-const ipOf = (req) => (env.TRUST_PROXY && req.headers['x-forwarded-for']?.split(',').pop().trim()) || req.socket.remoteAddress;
+const ipOf = (req) => (env.TRUST_PROXY && visitorIp(req.headers['x-forwarded-for'])) || req.socket.remoteAddress;
 function allowed(req, what = 'voice', spend = true) { const key = `${what} ${ipOf(req)}`, now = Date.now(), h = (hits.get(key) || []).filter((t) => now - t < WINDOW); if (h.length >= MAX[what]) return false; if (spend) { h.push(now); hits.set(key, h); } return true; }
 setInterval(() => { for (const [k, v] of hits) if (Date.now() - v.at(-1) > WINDOW) hits.delete(k); }, WINDOW).unref();
 

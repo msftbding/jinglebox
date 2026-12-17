@@ -48,13 +48,19 @@ Counts live in `data/stats`, one file per day. Names, messages, card links and I
 
 ## Put it online
 
-The Dockerfile builds a small container that listens on port 8080. It needs:
+It runs on Azure App Service (Linux, Node 24) as a single copy with permanent storage in `/home`. `npm run build`, then upload `dist`, `lib`, `src/languages.js`, `src/themes.js`, `server.js` and `package.json`. No packages are needed at run time.
 
-- a persistent volume at `/data` (saved cards, voice recordings and stats)
-- `SPEECH_KEY` and `SPEECH_REGION` for the HD voices
-- `STATS_PASSWORD`, to see the stats page
-- `PUBLIC_URL`, so link previews show the right address
-- `TRUST_PROXY=1` if it sits behind a load balancer, so visitor counts and limits work
+| Setting | Value |
+|---|---|
+| `NODE_ENV` | `production` |
+| `DATA_DIR` | `/home/data` (cards, recordings, stats and the spending record) |
+| `TRUST_PROXY` | `1`, so visitor counts and limits work behind Azure |
+| `PUBLIC_URL` | The site's address, for link previews |
+| `SPEECH_REGION`, `SPEECH_RESOURCE_ID` | The speech resource. No key is stored: the site's own identity has the role "Cognitive Services Speech User" on it |
+| `VOICE_BUDGET_HKD` | `100` |
+| `STATS_PASSWORD` | Your password for `/stats` |
+
+The Dockerfile is for hosting anywhere else. It listens on port 8080 and needs a permanent volume at `/data`, plus `SPEECH_KEY` instead of `SPEECH_RESOURCE_ID`.
 
 ## Where things are
 

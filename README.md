@@ -20,7 +20,7 @@ Voices are powered by Foundry Speech (Azure Speech). Copy `.env.example` to `.en
 | Emma, Andrew | Azure HD (`DragonHDLatestNeural`) | All ten |
 | Paige | Azure HD (`DragonHDV3Neural`, preview) | All ten |
 | Olivia, Ethan | `MAI-Voice-2` | English |
-| Mei, Bo | `MAI-Voice-2` | Chinese |
+| Xiaoke, Xiaoqi, Yunyi, Yunxiao | Azure HD Flash (`DragonHDFlashLatestNeural`) | Chinese |
 | Diya | Azure HD (`DragonHDLatestNeural`) | Hindi |
 | Arjun | `MAI-Voice-2` | Hindi |
 | Marta, Alejo | `MAI-Voice-2` | Spanish (Spain, Mexico) |
@@ -34,7 +34,7 @@ MAI-Voice-2 is in public preview and does not speak Arabic, Bengali or Indonesia
 
 Recordings stop when they have cost **HK$784 in total**, about US$100 (`VOICE_BUDGET_HKD`). The limit covers all time and does not reset. After that, new cards are read by the receiver's browser, and cards that already have a recording keep it. `/stats` shows what has been spent.
 
-- The cost is an estimate: the characters Azure bills, times its list price. HD voices use the published price. Azure publishes none for MAI-Voice-2, so it is counted at a cautious HK$376 per million characters. Put the real price in `VOICE_PRICE_MAI_HKD` once it shows on your bill.
+- The cost is an estimate: the characters Azure bills, times its list price. HD and HD Flash voices use the published prices. Azure publishes none for MAI-Voice-2, so it is counted at a cautious HK$376 per million characters. Put the real price in `VOICE_PRICE_MAI_HKD` once it shows on your bill.
 - The running total is in `data/spending.json`. Deleting that file starts again from zero.
 - Run one copy of the site at a time. Two copies would not see each other's spending.
 

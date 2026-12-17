@@ -45,8 +45,8 @@ test('bots are ignored and the stats page is private online', () => {
 });
 test('spending is counted the way Azure bills it', () => {
   assert.equal(billable('<speak><voice name="x">Hi!</voice></speak>'), 3); assert.equal(billable('<voice name="x"><lang a="b">你好a</lang></voice>'), '<lang a="b"></lang>'.length + 5);
-  const b = new Budget('/nowhere', {}); assert.equal(b.limit, 784); assert.ok(Math.abs(b.cost(CAST[0], 'a'.repeat(1e6)) - 172.5152) < 1e-6); assert.ok(b.cost(CAST.at(-1), 'aaa') > b.cost(CAST[0], 'aaa'));
-  const worst = ssml(CAST.find((v) => v.id === 'mei'), 'zh-CN', '好'.repeat(LIMITS.message + LIMITS.name + 12)); assert.ok(billable(worst) <= 1200, String(billable(worst)));
+  const b = new Budget('/nowhere', {}); assert.equal(b.limit, 784); assert.ok(Math.abs(b.cost(CAST[0], 'a'.repeat(1e6)) - 172.5152) < 1e-6); assert.ok(b.cost(CAST.at(-1), 'aaa') > b.cost(CAST[0], 'aaa')); assert.ok(Math.abs(b.cost(CAST.find((v) => v.id === 'xiaoke'), 'a'.repeat(1e6)) - 117.624) < 1e-6);
+  const worst = ssml(CAST.find((v) => v.id === 'emma'), 'zh-CN', '好'.repeat(LIMITS.message + LIMITS.name + 12)); assert.ok(billable(worst) <= 1200, String(billable(worst)));
 });
 test('the spending limit is never passed, survives restarts, and refunds refused requests', async () => {
   const d = await mkdtemp(path.join(tmpdir(), 'budget-')), real = globalThis.fetch, env = { SPEECH_KEY: 'k', SPEECH_REGION: 'r', VOICE_BUDGET_HKD: '2' }; let calls = 0, status = 200, delay = 0;
@@ -74,3 +74,4 @@ test('two copies of the site running side by side share one spending total', asy
   try { const a = new Budget(d, { VOICE_BUDGET_HKD: '2' }), b = new Budget(d, { VOICE_BUDGET_HKD: '2' }); a.take(CAST[0], m); b.take(CAST[0], m); a.take(CAST[0], m); assert.equal(b.report().recordings, 3); let n = 3; while (n < 500 && (n % 2 ? a : b).take(CAST[0], m)) n++; assert.ok(a.report().full && b.report().full); assert.ok(a.report().spent <= 2); assert.equal(a.report().recordings, n); } finally { await rm(d, { recursive: true }); }
 });
 test('the sample card is a greeting from the Foundry TTS team', () => { assert.match(spoken({ lang: 'en', ...sample('en') }), /From the Foundry TTS team\.$/); for (const l of LANGUAGES) { const c = { ...good, lang: l.id, ...sample(l.id) }; assert.equal(validate(c).message, c.message); assert.match(c.from, /Foundry TTS/); assert.doesNotMatch(c.message, /[{}]/); } });
+test('Chinese offers the four HD Flash voices and starts with Xiaoke', () => { assert.deepEqual(CAST.filter((v) => v.lang === 'zh').map((v) => v.azure), ['Xiaoke', 'Xiaoqi', 'Yunyi', 'Yunxiao'].map((n) => `zh-CN-${n}:DragonHDFlashLatestNeural`)); for (const s of SCENES) assert.equal(startVoice('zh', s), 'xiaoke'); assert.doesNotMatch(ssml(CAST.find((v) => v.id === 'xiaoke'), 'zh-CN', '你好'), /<lang/); });

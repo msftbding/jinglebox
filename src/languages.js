@@ -12,7 +12,7 @@ export const LANGUAGES = [
       far: ['Merry Christmas, {to}! There are too many miles between us this year, so I folded up a hug and put it in this box. Open it whenever you need one.', '{to}, we are setting a place for you at the table, even from here. Save me a dance, a story and the last mince pie. I miss you. Merry Christmas!'],
       work: ['Merry Christmas, {to}! Thank you for your hard work, your good ideas and your patience this year. Switch everything off, rest well, and enjoy the holidays.', 'Season’s greetings, {to}. It has been a pleasure working with you this year. Wishing you a peaceful break and a very happy New Year.'] } },
 
-  { id: 'zh', locale: 'zh-CN', name: '中文', friend: '朋友',
+  { id: 'zh', locale: 'zh-CN', name: '中文', friend: '朋友', voice: 'xiaoke',
     ui: { gone: '这份礼物不在这里', help: '链接可能少了几个字符。请让寄卡的人再发一次。', hello: '{to}，有一份礼物送给你', open: '打开礼物', again: '再打开一次', make: '我也做一张贺卡', from: '{from} 敬上', credit: '语音由 Foundry Speech 提供支持', on: '打开声音', off: '关闭声音', title: '{to}，你有一份圣诞礼物', desc: '{from}给你寄来一张贺卡。打开声音，点一下拆开它吧。', someone: '有人', share: '{to}，我给你做了一张圣诞贺卡，记得打开声音哦！', subject: '送给{to}的圣诞贺卡' },
     lines: {
       warm: ['{to}，圣诞快乐！这一年里有很多美好的事，认识你、有你在，就是其中最暖的一件。愿你的圣诞有热腾腾的饭菜，有柔软的毯子，还有爱你的人陪在身边。', '亲爱的{to}，希望你此刻正待在一个温暖的地方。谢谢你，总能让寒冷的十二月变得明亮起来。祝你圣诞快乐，平安喜乐！'],

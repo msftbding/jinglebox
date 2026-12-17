@@ -122,7 +122,7 @@ function studio(focus) {
   $$('[name=tone]').forEach((r) => (r.onchange = () => { const was = { tone: st.tone, line: st.line }; st.tone = r.value; st.line = 0; use(was); })); $('#another').onclick = () => { const was = { tone: st.tone, line: st.line }; st.line++; use(was); };
   // Show the voices that speak this language. If the chosen one doesn't, move to its closest match.
   const cast = () => {
-    const can = voices.filter((v) => !v.lang || v.lang === st.lang), was = voices.find((v) => v.id === st.voice);
+    const own = language(st.lang).voice, can = voices.filter((v) => !v.lang || v.lang === st.lang).sort((a, b) => (b.id === own) - (a.id === own)), was = voices.find((v) => v.id === st.voice);
     if (was && !can.includes(was)) st.voice = (can.find((v) => v.lang && v.gender === was.gender) || can.find((v) => v.gender === was.gender)).id;
     $('.cast').innerHTML = can.map((v) => `<label class="voice"><input type="radio" name="voice" value="${v.id}" ${v.id === st.voice ? 'checked' : ''}><span><b>${v.name}</b>${v.note}</span></label>`).join('');
     $$('[name=voice]').forEach((r) => (r.onchange = () => { st.voice = r.value; st.picked.voice = true; track('pick', { voice: r.value }); if (hearing) stopHear(); }));

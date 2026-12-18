@@ -1,6 +1,8 @@
 // The ten most spoken languages, with greetings written for each one.
 // {to} is the receiver and {from} the sender. Wording avoids forms that assume either person's gender.
 // `ui` is everything the receiver sees, plus the text sent along with the link.
+import { MORE } from './more-greetings.js';
+
 export const LANGUAGES = [
   { id: 'en', locale: 'en-US', name: 'English', friend: 'my friend', voice: 'paige', // the voice English cards start with
     ui: { gone: 'This present isn’t here', help: 'The link may be missing a few letters. Ask the sender to share it again.', hello: '{to}, there’s a present for you', open: 'Open your present', again: 'Open it again', make: 'Make your own card', from: 'From {from}', credit: 'Voice powered by Foundry Speech', on: 'Turn sound on', off: 'Turn sound off', title: '{to}, you have a Christmas present', desc: '{from} sent you a card. Tap to unwrap it, with the sound on.', someone: 'Someone', share: '{to}, I made you a Christmas card. Open it with the sound on!', subject: 'A Christmas card for {to}' },
@@ -102,6 +104,7 @@ export const LANGUAGES = [
       far: ['Selamat Natal, {to}! Tahun ini jarak kita terlalu jauh, jadi aku melipat sebuah pelukan dan menyimpannya di kotak ini. Buka saja kapan pun kamu butuh.', '{to}, tempatmu di meja makan selalu kami sediakan, walau kamu jauh. Simpan satu cerita seru dan potongan kue terakhir untukku, ya. Aku kangen sekali. Selamat Natal!'],
       work: ['Selamat Natal, {to}! Terima kasih atas kerja keras, ide-ide bagus, dan kesabaranmu sepanjang tahun ini. Matikan semuanya, istirahatlah, dan nikmati liburanmu.', 'Salam hangat untuk {to}. Senang sekali bisa bekerja bersama tahun ini. Semoga liburanmu tenang dan tahun barumu penuh kebahagiaan.'] } },
 ];
+for (const l of LANGUAGES) for (const tone in l.lines) l.lines[tone].push(...MORE[l.id][tone]);
 export const TONES = [{ id: 'warm', name: 'Warm' }, { id: 'funny', name: 'Funny' }, { id: 'rhyme', name: 'Rhyme' }, { id: 'kids', name: 'For kids' }, { id: 'far', name: 'Far away' }, { id: 'work', name: 'Work' }];
 // The card behind "Open a sample"
 const SAMPLE = { to: 'Everyone', from: 'the Foundry TTS team', message: 'Merry Christmas, everyone! We hope your holidays are full of good company, second helpings and happy voices. Thank you for a wonderful year, and here’s to a bright New Year!' };

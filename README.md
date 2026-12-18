@@ -40,7 +40,7 @@ Recordings stop when they have cost **HK$784 in total**, about US$100 (`VOICE_BU
 
 ## Languages
 
-English, Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese (Brazil), Russian and Indonesian. `src/languages.js` holds the greetings and everything the receiver reads. The card maker itself is in English.
+English, Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese (Brazil), Russian and Indonesian. `src/languages.js` and `src/more-greetings.js` hold the greetings (seven for each tone in each language), and `languages.js` also holds everything the receiver reads. The card maker itself is in English.
 
 ## Stats
 
@@ -50,7 +50,7 @@ Counts live in `data/stats`, one file per day. Names, messages, card links and I
 
 ## Put it online
 
-It runs at https://jinglebox.azurewebsites.net on Azure App Service (`rg-jinglebox`, West US 3, Linux, Node 24) as a single copy with permanent storage in `/home`. `npm run build`, then upload `dist`, `lib`, `src/languages.js`, `src/themes.js`, `server.js` and `package.json`. No packages are needed at run time.
+It runs at https://jinglebox.azurewebsites.net on Azure App Service (`rg-jinglebox`, West US 3, Linux, Node 24) as a single copy with permanent storage in `/home`. `npm run build`, then upload `dist`, `lib`, `src/languages.js`, `src/more-greetings.js`, `src/themes.js`, `server.js` and `package.json`. No packages are needed at run time.
 
 | Setting | Value |
 |---|---|
@@ -70,6 +70,7 @@ The Dockerfile is for hosting anywhere else. It listens on port 8080 and needs a
 |---|---|
 | `src/themes.js` | Scene colours, wrapping paper, default tune and voice |
 | `src/languages.js` | Greeting templates and card text in ten languages; `{to}` becomes the name |
+| `src/more-greetings.js` | Five more greetings for each tone in each language |
 | `src/scenes/` | One file per 3D scene |
 | `src/stage.js` | Gift box, opening animation, camera, lighting |
 | `src/audio.js` | Carols, written as notes and played live |

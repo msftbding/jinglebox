@@ -10,7 +10,7 @@ WORKDIR /app
 ENV NODE_ENV=production PORT=8080 DATA_DIR=/data
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/lib ./lib
-COPY --from=build /app/src/themes.js /app/src/languages.js ./src/
+COPY --from=build /app/src/themes.js /app/src/languages.js /app/src/more-greetings.js ./src/
 COPY --from=build /app/server.js /app/package.json ./
 RUN mkdir /data && chown node /data
 VOLUME /data

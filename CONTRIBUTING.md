@@ -4,8 +4,8 @@ Thanks for helping! Ideas, fixes, better greetings and new scenes are all welcom
 
 ## Easy places to start
 
-- **Check the greetings in your language.** They're in `src/languages.js` and haven't been reviewed by native speakers. Corrections are especially useful. Keep `{to}` in every greeting, and avoid wording that assumes the receiver's or sender's gender.
-- **Add a language.** Copy an entry in `src/languages.js` and translate everything in it.
+- **Check the greetings in your language.** They're in `src/languages.js` and `src/more-greetings.js` and haven't been reviewed by native speakers. Corrections are especially useful. Keep `{to}` in every greeting, and avoid wording that assumes the receiver's or sender's gender.
+- **Add a language.** Copy an entry in `src/languages.js` and in `src/more-greetings.js` and translate everything in them.
 - **Add a scene.** Each one is a file in `src/scenes/`. Add its colours and wrapping paper to `src/themes.js`, and load it in `src/stage.js`.
 
 For anything big, open an issue first so we can agree on the approach.

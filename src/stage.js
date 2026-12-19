@@ -122,7 +122,7 @@ export class Stage {
     comp.addPass(new RenderPass(s, this.camera)); this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.4, 0.65, 1.0); comp.addPass(this.bloom); comp.addPass(new OutputPass());
     this.inset = { l: 0, r: 0, t: 0, b: 0 }; this.shown = { ...this.inset }; this.T = OPEN_TIME; this.t = 0; this.grow = 1; this.sizeNow = [5.2, 4.6]; this.ty = 2;
     this.#pointer(); this.resize(); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(canvas.parentElement);
-    this.last = performance.now(); r.setAnimationLoop(() => this.#frame());
+    this.fresh = 3; this.last = performance.now(); r.setAnimationLoop(() => this.#frame());
   }
   #air() {
     const R = rng(2), n = 260, p = new Float32Array(n * 3); this.airV = [];
@@ -158,10 +158,10 @@ export class Stage {
     this.floor.material.color.set(th.light ? th.panelInk : '#000'); this.floor.material.opacity = th.light ? 0.16 : 0.3;
     this.bloom.strength = th.bloom; this.bloom.threshold = th.light ? 1.35 : 1.15; this.air.material.opacity = th.light ? 0.95 : th.snow;
     this.conf.visible = false; this.cLife = 0; this.controls.minAzimuthAngle = -0.95; this.controls.maxAzimuthAngle = 0.95;
-    this.world.group.visible = !gift; this.snap = true;
+    this.snap = true;
   }
   setName(n) { this.box?.setName(n); }
-  wrap() { this.T = 0; this.opening = false; this.world.group.visible = false; this.snap = false; }
+  wrap() { this.T = 0; this.opening = false; this.snap = false; }
   open() { if (this.opening || this.T > 0) return; this.opening = true; this.T = 0.001; this.burstDone = false; }
   poke() { this.world?.poke(); }
   #frame() {
@@ -171,13 +171,14 @@ export class Stage {
       if (!this.burstDone && this.T > 0.42) { this.burstDone = true; this.#burst(); } if (this.T >= OPEN_TIME) { this.T = OPEN_TIME; this.opening = false; } }
     this.box.pose(this.T, t, this.calm); this.grow = Math.min(1, this.grow + dt * 1.6);
     const wg = this.world.group, rise = this.T >= OPEN_TIME ? 1 : clamp((this.T - 0.55) / 1.25), k = this.T >= OPEN_TIME ? lerp(0.82, 1, ease.back(this.grow)) : Math.max(0.0001, this.calm ? ease.out(rise) : ease.back(rise));
-    wg.visible = rise > 0; wg.scale.setScalar(k);
+    // Inside a closed present the scene is shrunk, not hidden: its lights and materials are then ready when the box opens
+    wg.scale.setScalar(k);
     const sig = this.read(dt); this.world.update(t, dt, sig); wg.position.y = 0.13 + (1 - ease.out(rise)) * 0.4 + (this.world.lift || 0);
-    if (wg.visible && this.T < OPEN_TIME) wg.rotation.y = (1 - ease.out(rise)) * -2.2; else wg.rotation.y = 0;
+    if (this.T < OPEN_TIME) wg.rotation.y = (1 - ease.out(rise)) * -2.2; else wg.rotation.y = 0;
     // Drifting snow
     const p = this.air.geometry.attributes.position, a = p.array; for (let i = 0; i < this.airV.length; i++) { const [v, w] = this.airV[i]; a[i * 3 + 1] -= v * dt; a[i * 3] += Math.sin(t * 0.6 + w) * dt * 0.16; if (a[i * 3 + 1] < -1.5) a[i * 3 + 1] = 9.5; } p.needsUpdate = true;
     if (this.cLife > 0) { this.cLife -= dt; const o = this.o; this.cp.forEach((q, i) => { q.v.y -= 7.5 * dt; q.v.multiplyScalar(1 - 1.3 * dt); if (q.v.y < -1.5) q.v.y = -1.5; q.p.addScaledVector(q.v, dt); if (q.p.y < 0.08) { q.p.y = 0.08; q.w.multiplyScalar(0.8); } q.r.x += q.w.x * dt; q.r.y += q.w.y * dt; o.position.copy(q.p); o.rotation.copy(q.r); o.scale.setScalar(Math.min(1, this.cLife)); o.updateMatrix(); this.conf.setMatrixAt(i, o.matrix); }); this.conf.instanceMatrix.needsUpdate = true; if (this.cLife <= 0) this.conf.visible = false; }
-    this.#frameCamera(dt, t); this.composer.render();
+    this.#frameCamera(dt, t); this.composer.render(); if (this.fresh && --this.fresh === 0) this.onDrawn?.();
   }
   // Trade sharpness for smoothness when a device cannot keep up
   #adapt(now) {

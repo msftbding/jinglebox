@@ -5,7 +5,7 @@ import { THREE, G, TAU, add, group, mat, metal, gloss, cloth, snowMat, stripeTex
 const ASPECT = [1.389, 1.565, 0.664, 1.499, 0.689, 1.506, 1.508, 1.522, 1.466, 1.31, 0.712, 3.067], N = ASPECT.length;
 const GOLD = '#d8a83a', RED = '#a31c2a', FIR = '#1d6b4f', FESTIVE = ['#f7cbd8', '#ece66f', '#ee4a3d', '#2a93d6', '#ecead2'];
 const loader = new THREE.TextureLoader();
-const art = (i) => { const t = loader.load(`/scenes/art/${String(i + 1).padStart(2, '0')}.jpg`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const art = (i, small, then) => { const n = String(i + 1).padStart(2, '0'), t = loader.load(`/scenes/art/${small ? `small/${n}.webp` : `${n}.jpg`}`, then); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 // The same picture, cropped from its centre to fill a shape of another proportion
 const cover = (i, want) => { const t = art(i), a = ASPECT[i]; if (a > want) { t.repeat.x = want / a; t.offset.x = (1 - t.repeat.x) / 2; } else { t.repeat.y = a / want; t.offset.y = (1 - t.repeat.y) / 2; } return t; };
 const shown = (map, o = {}) => mat('#ffffff', { map, roughness: 0.9, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.25, ...o });
@@ -91,7 +91,7 @@ function room(g, R) {
 /* ---------- 4. Bauble tree: a turning tree of glass baubles that each open into a whole painting ---------- */
 // Where to look in each picture for the round peek: [across, down, zoom]
 const FOCUS = [[0.5, 0.45, 1], [0.47, 0.42, 1.25], [0.5, 0.4, 1.3], [0.5, 0.5, 1], [0.42, 0.3, 1.5], [0.55, 0.52, 1.05], [0.4, 0.42, 1.35], [0.5, 0.55, 1], [0.48, 0.62, 1.15], [0.6, 0.45, 1.25], [0.52, 0.5, 1.2]];
-const peek = (i) => { const t = art(i), a = ASPECT[i], [fx, fy, z] = FOCUS[i], su = (a > 1 ? 1 / a : 1) / z, sv = (a > 1 ? 1 : a) / z; t.repeat.set(su, sv); t.offset.set(Math.min(1 - su, Math.max(0, fx - su / 2)), Math.min(1 - sv, Math.max(0, 1 - fy - sv / 2))); return t; };
+const peek = (i) => { const t = art(i, true), a = ASPECT[i], [fx, fy, z] = FOCUS[i], su = (a > 1 ? 1 / a : 1) / z, sv = (a > 1 ? 1 : a) / z; t.repeat.set(su, sv); t.offset.set(Math.min(1 - su, Math.max(0, fx - su / 2)), Math.min(1 - sv, Math.max(0, 1 - fy - sv / 2))); return t; };
 // Loose things that fall in front of an opened painting: petals, autumn leaves, snow
 const DRIFT = { 0: '#f7b6c8', 7: '#f08a24', 8: '#f2a13a', 9: '#ffffff', 10: '#f08a24' };
 function tree(g, R) {
@@ -108,7 +108,7 @@ function tree(g, R) {
   for (let i = 0; i < 8; i++) { const u = i / 7, y = 0.55 + u * 3.75; add(tr, G.cone(lerp(1.85, 0.42, u), lerp(1.15, 0.95, u), 28), mat(i % 2 ? '#1a5f45' : '#236b4c', { roughness: 0.9 }), 0, y + lerp(1.15, 0.95, u) / 2, 0); }
   const lights = bulbs(tr, Array.from({ length: 110 }, (_, i) => { const u = i / 109, y = 0.7 + u * 4.0; return [Math.cos(i * 2.4) * (edge(y) + 0.02), y, Math.sin(i * 2.4) * (edge(y) + 0.02)]; }), ['#ffe2a6', '#fff3d6', '#ffd58a'], 0.028);
   // Ribbon: the long whale picture winds up the tree as a wide printed ribbon
-  const turns = 2.2, seg = 160, pos = [], uv = [], idx = [], band = 0.56, ribbon = art(11); ribbon.wrapS = THREE.RepeatWrapping; ribbon.repeat.x = 8;
+  const turns = 2.2, seg = 160, pos = [], uv = [], idx = [], band = 0.56, ribbon = art(11, true); ribbon.wrapS = THREE.RepeatWrapping; ribbon.repeat.x = 8;
   for (let j = 0; j <= seg; j++) { const u = j / seg, th = u * TAU * turns, y = 1.05 + u * 2.5 + Math.sin(u * TAU * turns * 2) * 0.05, r = edge(y + 0.25) + 0.09; pos.push(Math.sin(th) * r, y, Math.cos(th) * r, Math.sin(th) * (r - 0.1), y + band, Math.cos(th) * (r - 0.1)); uv.push(u, 0, u, 1); if (j < seg) idx.push(j * 2, j * 2 + 2, j * 2 + 1, j * 2 + 1, j * 2 + 2, j * 2 + 3); }
   const strip = new THREE.BufferGeometry(); strip.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); strip.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); strip.setIndex(idx); strip.computeVertexNormals();
   const garland = add(tr, strip, shown(ribbon, { side: THREE.DoubleSide }), 0, 0, 0, { cast: false }); garland.userData.i = 11; picks.push(garland);
@@ -138,9 +138,11 @@ function tree(g, R) {
     balls.push({ b, an, o: R() * TAU, s: 1 });
   } });
   // The opened painting: a gilt frame that grows out of the chosen bauble
-  const open = group(g, 0, 2.3, 2.3), frame = add(open, G.box(1, 1, 0.07, 0.02), gilt, 0, 0, 0), canvas = add(open, new THREE.PlaneGeometry(1, 1), shown(art(0)), 0, 0, 0.04, { cast: false }), rest = new THREE.Vector3(0, 2.3, 2.3); open.visible = false;
+  const open = group(g, 0, 2.3, 2.3), frame = add(open, G.box(1, 1, 0.07, 0.02), gilt, 0, 0, 0), canvas = add(open, new THREE.PlaneGeometry(1, 1), mat('#ffffff'), 0, 0, 0.04, { cast: false }), rest = new THREE.Vector3(0, 2.3, 2.3); open.visible = false;
   const NP = 46, bits = new THREE.InstancedMesh(new THREE.CircleGeometry(0.05, 8), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), NP), fall = Array.from({ length: NP }, () => ({ x: R(), y: R(), z: R(), v: 0.5 + R(), o: R() * TAU })); open.add(bits);
-  let size = [1, 1]; const load = (i) => { size = fit(i, i === 11 ? 4.6 : 3.5, 2.5); frame.scale.set(size[0] + 0.24, size[1] + 0.24, 1); canvas.scale.set(size[0], size[1], 1); canvas.material = shown(art(i)); bits.visible = i in DRIFT; if (bits.visible) bits.material.color.set(DRIFT[i]); };
+  // Show the small copy at once and swap in the full drawing when it has arrived
+  const paintOn = (i) => { const was = canvas.material, now = (canvas.material = shown(art(i, true))); was.map?.dispose(); was.dispose(); const full = art(i, false, () => { if (canvas.material !== now) return full.dispose(); now.map.dispose(); now.map = now.emissiveMap = full; }); };
+  let size = [1, 1]; const load = (i) => { size = fit(i, i === 11 ? 4.6 : 3.5, 2.5); frame.scale.set(size[0] + 0.24, size[1] + 0.24, 1); canvas.scale.set(size[0], size[1], 1); paintOn(i); bits.visible = i in DRIFT; if (bits.visible) bits.material.color.set(DRIFT[i]); };
   // At the foot: a nutcracker standing guard on each side, presents wrapped to match, brass lanterns, and a row of lights behind
   const nutcracker = (x, z, ry) => { const n = group(g, x, 0.3, z); n.rotation.y = ry; const red = gloss('#b3202a'), blue = gloss('#1f3f73'), skin = mat('#f0c8a0'), black = gloss('#16161a');
     add(n, G.box(0.34, 0.07, 0.3, 0.02), gilt, 0, 0.035, 0); for (const q of [-1, 1]) { add(n, G.cyl(0.06, 0.07, 0.14, 12), black, q * 0.075, 0.14, 0); add(n, G.cyl(0.055, 0.055, 0.34, 12), blue, q * 0.075, 0.38, 0); add(n, G.cap(0.045, 0.3), red, q * 0.2, 0.74, 0); add(n, G.sphere(0.05, 10, 8), skin, q * 0.2, 0.53, 0); add(n, G.box(0.11, 0.05, 0.13, 0.015), gilt, q * 0.19, 0.93, 0); }

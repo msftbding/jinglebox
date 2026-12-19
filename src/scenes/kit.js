@@ -22,11 +22,14 @@ export function rng(seed = 1) {
 }
 
 // Materials. `glow` goes above 1.0 on purpose so only lights bloom.
+// Phones skip the lacquer and velvet layers: those shaders take a slow graphics chip much longer to prepare.
+const phone = Math.min(innerWidth, innerHeight) < 600, Rich = phone ? THREE.MeshStandardMaterial : THREE.MeshPhysicalMaterial;
+const rich = (o) => { if (phone) for (const k of ['clearcoat', 'clearcoatRoughness', 'sheen', 'sheenRoughness', 'sheenColor']) delete o[k]; return new Rich(o); };
 export const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0, ...o });
-export const gloss = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.18, ...o });
+export const gloss = (color, o = {}) => rich({ color, roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.18, ...o });
 export const metal = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.24, metalness: 0.95, ...o });
-export const cloth = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.95, sheen: 1, sheenRoughness: 0.45, sheenColor: new THREE.Color(color).lerp(new THREE.Color('#fff'), 0.5), ...o });
-export const snowMat = (o = {}) => new THREE.MeshPhysicalMaterial({ color: '#dfe7f5', roughness: 0.9, sheen: 0.25, sheenColor: new THREE.Color('#9fbcff'), ...o });
+export const cloth = (color, o = {}) => rich({ color, roughness: 0.95, sheen: 1, sheenRoughness: 0.45, sheenColor: new THREE.Color(color).lerp(new THREE.Color('#fff'), 0.5), ...o });
+export const snowMat = (o = {}) => rich({ color: '#dfe7f5', roughness: 0.9, sheen: 0.25, sheenColor: new THREE.Color('#9fbcff'), ...o });
 export const glow = (color, k = 2) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k) });
 
 export function add(parent, geo, material, x = 0, y = 0, z = 0, o = {}) {

@@ -25,7 +25,16 @@ function theme(id) {
   document.querySelector('meta[name=theme-color]').content = t.top; document.documentElement.classList.toggle('light', t.light);
 }
 // The page is usable before the 3D arrives; the latest scene appears as soon as it does
-function showScene(id, opts) { theme(id); last = [id, opts]; if (stage) stage.show(id, opts); else if (broken) { const i = document.getElementById('still'); i.hidden = !!opts?.gift; i.src = `/scenes/${id}.jpg`; } }
+function showScene(id, opts) { theme(id); last = [id, opts]; if (stage) stage.show(id, opts); if (!drawn) showStill(id, !!opts?.gift); }
+// A still picture of the scene stands in until the 3D has drawn itself, or for good where 3D is unavailable
+const poster = (id, gift) => `/scenes/still/${id}${gift ? '-gift' : ''}.webp`, img = document.getElementById('still'); img.fetchPriority = 'high'; let drawn = false, stillRoom = null, paint; const painted = new Promise((r) => { paint = r; });
+function showStill(id, gift) { stillRoom = gift ? [3.1, 3.7] : sceneById(id).room; img.src = poster(id, gift); img.hidden = false; placeStill(); img.decode().catch(() => {}).then(() => requestAnimationFrame(() => requestAnimationFrame(paint))); }
+// Same sums as the camera in stage.js; the pictures were taken square with 14% of space on every side
+let gap = { l: 0, r: 0, t: 0, b: 0 };
+function placeStill() {
+  if (drawn || !stillRoom) return; const H = innerHeight, w = Math.max(60, innerWidth - gap.l - gap.r), h = Math.max(130, H - gap.t - gap.b), far = (x, y) => (Math.max(stillRoom[1] / y, stillRoom[0] / x) / (2 * Math.tan(Math.PI / 12))) * 1.16 + 1.4;
+  const e = (H * far(0.72, 0.72)) / far(w / H, h / H); Object.assign(img.style, { width: `${e}px`, height: `${e}px`, left: `${gap.l + w / 2 - e / 2}px`, top: `${gap.t + h / 2 - e / 2}px` });
+}
 // Anonymous counts for the site owner; see lib/stats.js for what is and isn't kept
 const quiet = (() => { try { return localStorage.getItem('jb-quiet') === '1'; } catch { return false; } })();
 const track = (e, more) => { if (!quiet) fetch('/api/event', { method: 'POST', keepalive: true, body: JSON.stringify({ e, ...more }) }).catch(() => {}); };
@@ -35,18 +44,19 @@ async function api(path, data) {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong. Try again in a moment.'), { status: r.status }); return j;
 }
 const payload = () => ({ lang: st.lang, scene: st.scene, to: st.to.trim() || language(st.lang).friend, from: st.from.trim(), message: st.message.trim(), voice: st.voice, tune: st.tune });
-const bauble = (s) => `<button class="bauble" type="button" data-scene="${s.id}" aria-pressed="${s.id === st.scene}"><span class="ball"><img src="/scenes/${s.id}-ball.jpg" alt="" width="160" height="160"></span><span class="label">${s.name}</span></button>`;
+const bauble = (s) => `<button class="bauble" type="button" data-scene="${s.id}" aria-pressed="${s.id === st.scene}"><span class="ball"><img fetchpriority="low" src="/scenes/${s.id}-ball.jpg" alt="" width="160" height="160"></span><span class="label">${s.name}</span></button>`;
 const shelf = () => `<div class="shelf" role="group" aria-label="Choose a 3D scene">${SCENES.map(bauble).join('')}</div>`;
 const muteBtn = (l) => `<button class="round" id="mute" type="button" aria-label="${say(l, sound.muted ? 'on' : 'off')}">${icon(sound.muted ? VolumeX : Volume2)}</button>`;
 const brand = `<a class="brand" href="/">Jinglebox</a>`, credit = () => (provider === 'azure' ? '<span class="credit">Powered by Foundry Speech</span>' : '');
 const hint = (c) => ({ ...c.web, lang: language(c.lang).locale });
 
 function inset() {
-  if (!stage) return; const W = innerWidth, H = innerHeight, box = (s) => $(s)?.getBoundingClientRect();
-  if (view === 'home') { const h = box('.hero'), s = box('.shelf'); stage.setInset(wide.matches ? { l: h.right - 10, r: 24, t: 40, b: H - s.top + 6 } : { t: 64, b: H - h.top + 4 }); }
-  if (view === 'studio' || view === 'done') { const p = box('.panel'), s = box('.shelf'); stage.setInset(wide.matches ? { r: W - p.left, t: 70, b: s ? H - s.top + 4 : 30 } : { t: 58, b: H - p.top }); }
-  if (view === 'card') { const c = box('.caption'), h = box('.forwho'); stage.setInset(side.matches ? { r: W - c.left, t: 56, b: 18 } : { t: h && !h.hidden ? Math.max(66, h.bottom) : 70, b: H - (c?.top ?? H) + 34 }); }
+  const W = innerWidth, H = innerHeight, box = (s) => $(s)?.getBoundingClientRect();
+  if (view === 'home') { const h = box('.hero'), s = box('.shelf'); setInset(wide.matches ? { l: h.right - 10, r: 24, t: 40, b: H - s.top + 6 } : { t: 64, b: H - h.top + 4 }); }
+  if (view === 'studio' || view === 'done') { const p = box('.panel'), s = box('.shelf'); setInset(wide.matches ? { r: W - p.left, t: 70, b: s ? H - s.top + 4 : 30 } : { t: 58, b: H - p.top }); }
+  if (view === 'card') { const c = box('.caption'), h = box('.forwho'); setInset(side.matches ? { r: W - c.left, t: 56, b: 18 } : { t: h && !h.hidden ? Math.max(66, h.bottom) : 70, b: H - (c?.top ?? H) + 34 }); }
 }
+function setInset(i) { gap = { l: 0, r: 0, t: 0, b: 0, ...i }; stage?.setInset(i); placeStill(); }
 let first = true;
 function mount(name, html) { save(); view = name; document.body.dataset.view = name; app.innerHTML = html; if (!first) $('[data-focus]')?.focus({ preventScroll: true }); first = false; if (stage) stage.fixed = false; $('#mute')?.addEventListener('click', (e) => { sound.unlock(); sound.setMuted(!sound.muted); const b = e.currentTarget; b.innerHTML = icon(sound.muted ? VolumeX : Volume2); b.setAttribute('aria-label', say(current?.lang, sound.muted ? 'on' : 'off')); }); requestAnimationFrame(inset); }
 function wireShelf() {
@@ -192,8 +202,8 @@ function present(card, audio, { back, label } = {}) {
   if (back) $('#back').onclick = () => { token++; sound.stop(); sound.hush(); history.state?.v === 'preview' ? history.back() : back(); };
   const open = async () => {
     const b = $('#open'); if (my !== token || !b || b.hidden || b.disabled) return; sound.unlock(); sound.setMuted(sound.muted);
-    if (!stage && !broken) { b.disabled = true; b.classList.add('spin'); b.firstElementChild.outerHTML = icon(LoaderCircle); await loading; if (my !== token) return; }
-    b.hidden = true; if (!stage) document.getElementById('still').hidden = false; if (card.id && !card.counted) { card.counted = true; track('open', { card: card.id }); } $('.forwho').hidden = true;
+    if (!drawn && !broken) { b.disabled = true; b.classList.add('spin'); b.firstElementChild.outerHTML = icon(LoaderCircle); await loading; if (my !== token) return; }
+    b.hidden = true; if (!stage) showStill(card.scene, false); if (card.id && !card.counted) { card.counted = true; track('open', { card: card.id }); } $('.forwho').hidden = true;
     const list = words(card.message, card.lang), m = $('.msg'); m.textContent = ''; const spans = []; let n = 0; const total = card.spoken.replace(/\s+/g, ' ').length + (card.spoken.match(PAUSE)?.length || 0) * 5;
     for (const w of list) { if (/^\s*$/.test(w)) { m.append(w); n++; continue; } const s = document.createElement('span'); s.textContent = w; s.dataset.at = n / total; n += w.length + (w.match(PAUSE)?.length || 0) * 5; spans.push(s); m.append(s); }
     const sign = $('.sign'); sign.textContent = card.from ? t('from') : ''; $('.words').hidden = false; $('.words').lang = L.locale; inset(); $('.words').focus({ preventScroll: true });
@@ -223,10 +233,14 @@ theme(shot || (q.has('lang') ? 'tree' : st.scene));
 // A receiver who taps "Make your own card" starts in the language they were just reading
 if (!st.edited && LANGUAGES.some((l) => l.id === q.get('lang'))) { st.lang = q.get('lang'); freshVoice(); st.message = fill(line(st.lang, st.tone, st.line), st.to, st.lang); }
 const still = () => { broken = true; document.getElementById('scene').hidden = true; if (last) showScene(...last); };
-const loading = import('./stage.js').then(({ Stage }) => {
+if (!shot && !/^\/c\//.test(location.pathname)) Object.assign(new Image(), { fetchPriority: 'high', src: poster(st.scene) });
+const loading = import('./stage.js').then(async ({ Stage }) => {
+  // Starting the 3D keeps a phone busy for a while, so let the still picture reach the screen first
+  if (!shot) await Promise.race([painted, new Promise((r) => setTimeout(r, 1500))]);
   const canvas = document.getElementById('scene'); stage = new Stage(canvas, { calm: calm || !!shot }); stage.read = (dt) => sound.read(dt); stage.onPoke = () => sound.ctx && st.music && sound.chime();
-  if (last) { stage.show(...last); if (view === 'card') stage.onTapGift = () => $('#open')?.click(); inset(); } canvas.classList.add('ready');
+  if (last) { stage.show(...last); if (view === 'card') stage.onTapGift = () => $('#open')?.click(); inset(); } const done = new Promise((r) => { stage.onDrawn = r; }).then(() => { drawn = true; canvas.classList.add('ready'); img.classList.add('gone'); setTimeout(() => { img.hidden = true; }, 900); });
   if (import.meta.env.DEV) Object.assign(window, { jb: { stage, sound, st } });
+  if (last) await done;
 }).catch((e) => { console.warn('3D is unavailable, showing pictures instead.', e); stage = null; still(); });
 addEventListener('resize', () => requestAnimationFrame(inset)); document.fonts.ready.then(() => requestAnimationFrame(inset));
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); if (sound.ctx) document.hidden ? sound.ctx.suspend() : sound.ctx.resume(); });

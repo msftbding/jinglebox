@@ -14,8 +14,9 @@ import ginger from './scenes/ginger.js';
 import sleigh from './scenes/sleigh.js';
 import disco from './scenes/disco.js';
 import penguins from './scenes/penguins.js';
+import garden from './scenes/garden.js';
 
-const BUILD = { tree, globe, ginger, sleigh, disco, penguins };
+const BUILD = { tree, globe, ginger, sleigh, disco, penguins, garden };
 const BOX = { w: 2.5, h: 2.1 };
 const OPEN_TIME = 2.7;
 
@@ -141,7 +142,7 @@ export class Stage {
   #pointer() {
     let d = null; const ray = new THREE.Raycaster(), hit = (e) => { const b = this.canvas.getBoundingClientRect(), v = new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(v, this.camera); return ray.intersectObject(this.holder, true).length > 0; };
     this.canvas.addEventListener('pointerdown', (e) => { d = [e.clientX, e.clientY]; });
-    this.canvas.addEventListener('pointerup', (e) => { if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 8) return; if (!hit(e)) return; if (this.T <= 0) this.onTapGift?.(); else if (this.T >= 2) { this.world?.poke(); this.onPoke?.(); } });
+    this.canvas.addEventListener('pointerup', (e) => { if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 8) return; if (!hit(e)) return; if (this.T <= 0) this.onTapGift?.(); else if (this.T >= 2) { this.world?.poke(ray); this.onPoke?.(); } });
     this.canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !e.buttons) { const n = performance.now(); if (n - (this.hov || 0) > 90) { this.hov = n; this.canvas.style.cursor = hit(e) ? 'pointer' : 'grab'; } } });
   }
   setInset(i) { this.inset = { l: 0, r: 0, t: 0, b: 0, ...i }; if (!this.settled) { this.settled = true; this.shown = { ...this.inset }; this.snap = true; } }

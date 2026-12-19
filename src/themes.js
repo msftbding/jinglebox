@@ -18,6 +18,9 @@ export const SCENES = [
   { id: 'penguins', name: 'Penguin choir', tune: 'halls', voice: 'emma', light: true,
     top: '#e2f7f5', bottom: '#86d3de', ink: '#0c3150', accent: '#c8400f', onAccent: '#ffffff', panel: '#f1fbfb', panelInk: '#0c3150',
     wrap: { kind: 'scallops', base: '#ff7a3c', mark: '#fff2df', ribbon: '#0c5c8a' }, bloom: 0.1, snow: 0.5 },
+  { id: 'garden', name: 'Picture tree', tune: 'wish', voice: 'emma', light: false,
+    top: '#052f2b', bottom: '#0f7355', ink: '#f3fff4', accent: '#ffc4da', onAccent: '#3d0a26', panel: '#f1fbf3', panelInk: '#0b3a2d',
+    wrap: { kind: 'dots', base: '#0b5c49', mark: '#ffc4da', ribbon: '#ee4a3d' }, bloom: 0.3, snow: 0.3 },
 ];
 export const TUNES = [
   { id: 'jingle', name: 'Jingle Bells' },
